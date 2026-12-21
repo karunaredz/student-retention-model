@@ -1,0 +1,71 @@
+{
+  "model_name": "gradient_boosting",
+  "package_version": "0.1.0",
+  "scikit_learn_version": "1.10.0",
+  "trained_at": "2026-12-21 13:01 UTC",
+  "cutoff_day": 28,
+  "capacity": 0.2,
+  "flag_policy": "top share within each module",
+  "threshold": 0.677,
+  "module_thresholds": {
+    "AAA": 0.3546,
+    "BBB": 0.6006,
+    "CCC": 0.8251,
+    "DDD": 0.8079,
+    "EEE": 0.5124,
+    "FFF": 0.6625,
+    "GGG": 0.5328
+  },
+  "target": "at_risk = final result is Fail or Withdrawn",
+  "numeric_features": [
+    "num_of_prev_attempts",
+    "studied_credits",
+    "registration_day",
+    "clicks_before_start",
+    "clicks_to_date",
+    "active_days_to_date",
+    "resources_to_date",
+    "days_since_last_active",
+    "clicks_last_2_weeks",
+    "n_due_to_date",
+    "n_submitted_to_date",
+    "n_missing_to_date",
+    "mean_score_to_date",
+    "n_late_to_date"
+  ],
+  "categorical_features": [
+    "highest_education",
+    "code_module"
+  ],
+  "categories": {
+    "highest_education": [
+      "A Level or Equivalent",
+      "HE Qualification",
+      "Lower Than A Level",
+      "No Formal quals",
+      "Post Graduate Qualification"
+    ],
+    "code_module": [
+      "AAA",
+      "BBB",
+      "CCC",
+      "DDD",
+      "EEE",
+      "FFF",
+      "GGG"
+    ]
+  },
+  "training_rows": 27535,
+  "evaluation": {
+    "test_presentation": "2014J",
+    "n_train": 18321,
+    "n_test": 9214,
+    "auc": 0.7316,
+    "pr_auc": 0.6382,
+    "brier": 0.2138,
+    "base_rate": 0.4079,
+    "flagged_share": 0.2003,
+    "precision_at_capacity": 0.7254,
+    "recall_at_capacity": 0.3563
+  }
+}

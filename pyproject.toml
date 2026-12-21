@@ -1,0 +1,55 @@
+[project]
+name = "student-retention-model"
+version = "0.1.0"
+description = "An early-warning model for student success on real university data, with leakage-safe features, calibration, a fairness audit, a model card and a FastAPI service."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Karuna Reddy" }]
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    # The data pipeline from the companion repository.
+    "learning-analytics-pipeline @ git+https://github.com/karunaredz/learning-analytics-pipeline.git@main",
+    "duckdb>=1.1",
+    "pandas>=2.2",
+    "scikit-learn>=1.5",
+    "joblib>=1.4",
+    "matplotlib>=3.8",
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "pydantic>=2.7",
+]
+
+[project.scripts]
+srm = "retention.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+    "httpx>=0.27",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/retention"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# The test warehouse is a hand-written SQL table, easier to read unwrapped.
+"tests/conftest.py" = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

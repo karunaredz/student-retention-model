@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Data: never committed. Run `uv run srm prepare` to fetch and build it.
+data/
+
+# Local database files
+*.duckdb
+*.duckdb.wal
+
+# Secrets and local settings
+.env
+*.p8
+*.pem
+
+# OS and editors
+.DS_Store
+.vscode/
+.idea/
+.positron/

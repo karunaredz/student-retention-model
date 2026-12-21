@@ -1,0 +1,17 @@
+feature,auc_drop,sd
+mean_score_to_date,0.0651,0.0028
+active_days_to_date,0.0339,0.001
+code_module,0.0297,0.0027
+n_missing_to_date,0.0156,0.001
+n_late_to_date,0.0142,0.0009
+highest_education,0.0137,0.0014
+days_since_last_active,0.0131,0.0007
+resources_to_date,0.0071,0.0003
+n_submitted_to_date,0.0064,0.0006
+num_of_prev_attempts,0.0034,0.0005
+studied_credits,0.0012,0.0003
+n_due_to_date,0.0006,0.0
+clicks_last_2_weeks,0.0005,0.0001
+clicks_before_start,0.0005,0.0001
+clicks_to_date,0.0003,0.0
+registration_day,0.0002,0.0001

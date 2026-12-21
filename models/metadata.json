@@ -1,20 +1,24 @@
 {
-  "model_name": "gradient_boosting",
-  "package_version": "0.1.0",
+  "model_name": "logistic_regression",
+  "hyperparameters": {
+    "alpha": 10.0
+  },
+  "calibration_method": "none",
+  "package_version": "0.2.0",
   "scikit_learn_version": "1.10.0",
-  "trained_at": "2026-12-21 13:01 UTC",
+  "trained_at": "2026-12-21 23:24 UTC",
   "cutoff_day": 28,
   "capacity": 0.2,
-  "flag_policy": "top share within each module",
-  "threshold": 0.677,
+  "flag_policy": "top share within each module, ranked by model score",
+  "threshold": 0.6714,
   "module_thresholds": {
-    "AAA": 0.3546,
-    "BBB": 0.6006,
-    "CCC": 0.8251,
-    "DDD": 0.8079,
-    "EEE": 0.5124,
-    "FFF": 0.6625,
-    "GGG": 0.5328
+    "AAA": 0.3985,
+    "BBB": 0.7156,
+    "CCC": 0.7311,
+    "DDD": 0.8226,
+    "EEE": 0.4677,
+    "FFF": 0.6432,
+    "GGG": 0.5241
   },
   "target": "at_risk = final result is Fail or Withdrawn",
   "numeric_features": [
@@ -60,12 +64,40 @@
     "test_presentation": "2014J",
     "n_train": 18321,
     "n_test": 9214,
-    "auc": 0.7316,
-    "pr_auc": 0.6382,
-    "brier": 0.2138,
-    "base_rate": 0.4079,
-    "flagged_share": 0.2003,
-    "precision_at_capacity": 0.7254,
-    "recall_at_capacity": 0.3563
+    "auc": {
+      "estimate": 0.7252,
+      "ci_95": [
+        0.7145,
+        0.7356
+      ]
+    },
+    "pr_auc": {
+      "estimate": 0.6225,
+      "ci_95": [
+        0.6062,
+        0.639
+      ]
+    },
+    "brier": {
+      "estimate": 0.2154,
+      "ci_95": [
+        0.2104,
+        0.2204
+      ]
+    },
+    "precision_at_capacity": {
+      "estimate": 0.7367,
+      "ci_95": [
+        0.7149,
+        0.756
+      ]
+    },
+    "recall_at_capacity": {
+      "estimate": 0.3619,
+      "ci_95": [
+        0.3524,
+        0.3722
+      ]
+    }
   }
 }

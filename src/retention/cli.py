@@ -31,15 +31,15 @@ def cmd_train(paths: Paths, args: argparse.Namespace) -> int:
     if not paths.warehouse.exists():
         logging.error("No warehouse at %s. Run `srm prepare` first.", paths.warehouse)
         return 1
-    result = run(paths, compare_cutoffs=not args.quick)
+    result = run(paths, quick=args.quick)
     write_reports(result, paths.reports)
     ev = result.metadata["evaluation"]
     logging.info(
         "Chosen: %s | test AUC %.3f | recall at %.0f%% capacity %.3f",
         result.chosen,
-        ev["auc"],
+        ev["auc"]["estimate"],
         100 * result.metadata["capacity"],
-        ev["recall_at_capacity"],
+        ev["recall_at_capacity"]["estimate"],
     )
     return 0
 
@@ -65,7 +65,9 @@ def main(argv: list[str] | None = None) -> int:
         help_text = "train and evaluate" if name == "train" else "prepare, then train"
         p = sub.add_parser(name, help=help_text)
         p.add_argument(
-            "--quick", action="store_true", help="skip the comparison of prediction days"
+            "--quick",
+            action="store_true",
+            help="skip nested cross-validation and the comparison of prediction days",
         )
     p = sub.add_parser("serve", help="start the API")
     p.add_argument("--host", default="127.0.0.1")

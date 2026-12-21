@@ -1,95 +1,85 @@
 # Model card: student early-warning model
 
-## Purpose
+Following the structure of Mitchell et al. (2019).
 
-Identify, at day 28 of a course presentation (end of week 4),
-students currently enrolled who are at risk of **not passing** (they will fail
-or withdraw), so that student support teams can contact them early.
+## Model details
 
-**Intended use:** to help decide whom to offer support to, alongside staff
-judgement. **Not intended** for any decision that disadvantages a student
-(for example admission, grading or sanctions), and not for use without
-human review.
+- **Model:** Logistic regression (`alpha = 10.0`), chosen by nested
+  cross-validation and the one-standard-error rule.
+- **Probability calibration:** none, chosen by grouped
+  cross-validation.
+- **Version:** 0.2.0, trained 2026-12-21 23:24 UTC, scikit-learn
+  1.10.0.
+- **Licence:** MIT.
 
-## Data
+## Intended use
 
-The Open University Learning Analytics Dataset (Kuzilek et al., 2017, CC BY
-4.0): real, anonymised data for 22 presentations of 7 modules in 2013 and 2014,
-prepared by the companion `learning-analytics-pipeline` repository.
+- **Purpose:** at day 28 of a course presentation, rank enrolled students
+  by risk of not passing, so that support staff can offer help early.
+- **Users:** student support teams, alongside their own judgement.
+- **Out of scope:** any decision that disadvantages a student (admission, grading,
+  sanctions); use without human review; use at another institution without
+  re-validation.
 
-- Population: students registered before day 28 who had not withdrawn
-  before it (27,535 students).
-- Target: final result is Fail or Withdrawn (41% of the
-  test presentation).
-- Inputs: online activity before the prediction day, coursework due and
-  submitted before it, prior attempts, study load, registration timing,
-  highest previous education and module.
-- **Not used as inputs:** gender, age, area deprivation (IMD), disability and
-  region. These are used only for the fairness audit.
+## Factors
 
-## Evaluation
+Results are reported by module and by gender, age band, area deprivation (IMD)
+and declared disability. None of these personal characteristics is a model input.
 
-Trained on presentations from 2013 and February 2014, tested on the
-9,214 students of the October 2014 presentations (2014J),
-which the model never saw.
+## Metrics
+
+- Discrimination: AUC and precision-recall AUC.
+- Action: precision and recall when the top 20% of students in each
+  module are contacted.
+- Probability: Brier score, calibration intercept and slope.
+- Fairness: recall, false positive rate and precision by group, with intervals.
+
+## Evaluation data
+
+9,214 students in the October 2014 presentations (2014J),
+used once, after all modelling choices were fixed.
+
+## Training data
+
+18,321 students in the 2013 and February 2014 presentations of the Open
+University Learning Analytics Dataset (Kuzilek et al., 2017; CC BY 4.0). The
+deployed model is refitted on all 27,535 students.
+
+## Quantitative analysis (95% intervals)
 
 | Measure | Value |
 | --- | --- |
-| AUC | 0.732 |
-| Precision-recall AUC | 0.638 |
-| Brier score | 0.214 |
-| At-risk students found, top 20% per module | 35.6% |
-| Share of flagged students who were at risk | 72.5% |
+| AUC | 0.725 (0.715 to 0.736) |
+| Precision-recall AUC | 0.623 (0.606 to 0.639) |
+| Brier score | 0.215 (0.210 to 0.220) |
+| Recall, top 20% per module | 36.2% (35.2 to 37.2) |
+| Precision, top 20% per module | 73.7% (71.5 to 75.6) |
+| Calibration slope (1 is ideal) | 0.55 |
 
-Predicting later in the course is more accurate; see
-`reports/model_report.md` for accuracy by week.
+Fairness, flagging within each module (women minus men):
 
-## Fairness
+| Measure | Difference |
+| --- | --- |
+| Recall | -6.0 percentage points (95% CI -9.2 to -3.6) |
+| False positive rate | 3.6 percentage points (95% CI 2.2 to 5.0) |
+| Precision | -14.5 percentage points (95% CI -18.9 to -10.5) |
 
-Personal characteristics are not model inputs, but the audit checks every group.
+## Ethical considerations
 
-**Finding.** Flagging the top 20% of students across all modules
-flagged women who were not at risk far more often than men
-(18.9% against 5.2%).
-The cause was not gender: within each module, false positive rates for
-women and men were much closer. One module (BBB) had a much lower at-risk rate
-in the test presentation than in earlier runs, so the model over-predicted
-risk there, and most of that module's students are women.
+- A flag is a prompt to offer support, never a label placed on a student.
+- Students and staff should be told how flags are produced and used.
+- Ranking within modules was chosen partly because ranking across the whole
+  university concentrated false positives in one group (see the technical report).
 
-**Fix.** The model flags the top 20% **within each module**. This
-matches how support is organised (each module team gets its own list) and
-stops a change in one module from crowding out the others. Overall precision
-rose from 67.0% to 72.5% and recall from
-32.8% to 35.6%. The false positive rates are
-now 10.8% (women) and 8.1% (men).
-Recall moved the other way: 31.5% for women against
-38.4% for men (before: 33.5% and
-32.4%). No single rule closes every gap at once, so this
-trade-off is reported rather than hidden.
+## Caveats and recommendations
 
-**Other differences** (see `reports/model_report.md`), for example by area
-deprivation, partly follow real differences in risk between groups. They
-should be monitored each term, and support offered in ways that do not
-stigmatise any group.
-
-## Limitations
-
-- The data are from one UK distance-learning university in 2013 and 2014. A
-  model for another institution must be retrained and re-checked on its own data.
-- Online activity measures engagement with one system only; students may be
-  studying in other ways.
-- The model predicts risk; it does not explain causes. Low activity can have
-  many reasons.
-- Students with missing data (e.g. no activity yet) are scored, with the
-  missing values flagged to the model.
-- Risk is over-estimated at the very top: students given a risk above about
-  0.85 went on to not pass about 65% of the time. The ranking is still useful,
-  but the scores should be read as a priority order, not exact chances.
-- A module whose results change from one year to the next (BBB in 2014) can
-  be mis-scored until the model is retrained. Check calibration by module
+- **Check for shift before every run.** The test cohort showed a large score shift
+  in module BBB, caused by a change in assessment design. Calibration on the new
+  cohort was poor (slope 0.55). Scores should be read as a priority
+  order until calibration is confirmed on the current cohort.
+- **Next version:** compute coursework features from graded assessments only. In a
+  post-hoc sensitivity analysis this gave a calibration slope of
+  1.00 and an AUC of
+  0.758; it must be confirmed on a new cohort.
+- Retrain each year. Re-run the fairness audit and the calibration check by module
   each term.
-
-## Maintenance
-
-Retrain each year on new cohorts, re-run the fairness audit, and compare
-predicted risk with actual outcomes each term.

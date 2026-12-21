@@ -1,0 +1,8 @@
+module,train_mean_score,test_mean_score,score_psi,shift
+AAA,0.357,0.289,0.249,moderate
+BBB,0.444,0.497,1.938,large
+CCC,0.575,0.447,0.231,moderate
+DDD,0.577,0.491,0.167,moderate
+EEE,0.38,0.37,0.014,stable
+FFF,0.465,0.472,0.007,stable
+GGG,0.393,0.366,0.07,stable

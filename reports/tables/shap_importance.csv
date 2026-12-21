@@ -1,0 +1,17 @@
+feature,mean_abs_shap,ci_low,ci_high
+mean_score_to_date,0.7413,0.724,0.7581
+code_module,0.5254,0.5201,0.53
+highest_education,0.2897,0.2881,0.2915
+active_days_to_date,0.2857,0.2819,0.2896
+n_missing_to_date,0.2329,0.2286,0.2378
+n_late_to_date,0.1763,0.1731,0.1793
+n_submitted_to_date,0.164,0.1621,0.166
+days_since_last_active,0.1473,0.1436,0.1507
+resources_to_date,0.0945,0.0932,0.0958
+num_of_prev_attempts,0.0734,0.0716,0.0753
+studied_credits,0.0714,0.0704,0.0725
+n_due_to_date,0.0266,0.0259,0.0272
+registration_day,0.019,0.0184,0.0199
+clicks_before_start,0.0111,0.0108,0.0114
+clicks_last_2_weeks,0.0106,0.0104,0.0109
+clicks_to_date,0.0049,0.0048,0.005

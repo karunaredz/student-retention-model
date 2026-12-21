@@ -24,10 +24,14 @@ MODEL_DIR = Path(os.environ.get("SRM_MODEL_DIR", "models"))
 
 @lru_cache(maxsize=1)
 def load_model():
+    """The model, its probability calibrator and its metadata."""
     model_path, meta_path = MODEL_DIR / "model.joblib", MODEL_DIR / "metadata.json"
     if not model_path.exists():
         raise FileNotFoundError(f"No model at {model_path}. Run `srm train` first.")
-    return joblib.load(model_path), json.loads(meta_path.read_text(encoding="utf-8"))
+    calibrator_path = MODEL_DIR / "calibrator.joblib"
+    calibrator = joblib.load(calibrator_path) if calibrator_path.exists() else None
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    return joblib.load(model_path), calibrator, meta
 
 
 class StudentFeatures(BaseModel):
@@ -86,11 +90,12 @@ class StudentFeatures(BaseModel):
 
 
 class RiskScore(BaseModel):
-    risk: float = Field(description="Estimated probability of not passing")
+    risk: float = Field(description="Calibrated probability of not passing")
+    score: float = Field(description="Model score used to rank students")
     flagged: bool = Field(
         description="True if the risk is in the top band for the student's module"
     )
-    threshold: float
+    threshold: float = Field(description="Score threshold for the student's module")
 
 
 app = FastAPI(
@@ -99,7 +104,7 @@ app = FastAPI(
         "Scores students on the prediction day for the risk of not passing. "
         "For use alongside staff judgement to offer support, never to disadvantage a student."
     ),
-    version="0.1.0",
+    version="0.2.0",
 )
 
 
@@ -114,9 +119,11 @@ def health() -> dict:
 
 @app.get("/model-info")
 def model_info() -> dict:
-    _, meta = load_model()
+    _, _, meta = load_model()
     keys = (
         "model_name",
+        "hyperparameters",
+        "calibration_method",
         "cutoff_day",
         "capacity",
         "flag_policy",
@@ -127,15 +134,18 @@ def model_info() -> dict:
 
 
 def _score(students: list[StudentFeatures]) -> list[RiskScore]:
-    model, meta = load_model()
+    model, calibrator, meta = load_model()
     frame = pd.DataFrame([s.model_dump() for s in students])[MODEL_FEATURES]
-    risks = model.predict_proba(frame)[:, 1]
+    scores = model.predict_proba(frame)[:, 1]
+    risks = calibrator.predict(scores) if calibrator is not None else scores
     # Students are flagged against their own module's threshold (the top share
     # within each module). Unknown modules fall back to the overall threshold.
     thresholds = [meta["module_thresholds"].get(s.code_module, meta["threshold"]) for s in students]
     return [
-        RiskScore(risk=round(float(r), 4), flagged=bool(r >= t), threshold=t)
-        for r, t in zip(risks, thresholds, strict=True)
+        RiskScore(
+            risk=round(float(r), 4), score=round(float(s), 4), flagged=bool(s >= t), threshold=t
+        )
+        for r, s, t in zip(risks, scores, thresholds, strict=True)
     ]
 
 

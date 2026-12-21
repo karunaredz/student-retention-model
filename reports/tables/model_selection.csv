@@ -1,0 +1,4 @@
+model,outer_auc_mean,outer_auc_sd
+baseline,0.5,0.0
+logistic_regression,0.778,0.011
+gradient_boosting,0.779,0.01

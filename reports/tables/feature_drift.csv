@@ -1,0 +1,17 @@
+feature,psi,shift
+n_due_to_date,0.405,large
+n_submitted_to_date,0.303,large
+mean_score_to_date,0.25,large
+code_module,0.201,moderate
+resources_to_date,0.066,stable
+registration_day,0.047,stable
+n_missing_to_date,0.028,stable
+clicks_to_date,0.019,stable
+active_days_to_date,0.018,stable
+days_since_last_active,0.014,stable
+highest_education,0.01,stable
+clicks_last_2_weeks,0.009,stable
+studied_credits,0.006,stable
+n_late_to_date,0.003,stable
+clicks_before_start,0.002,stable
+num_of_prev_attempts,0.002,stable

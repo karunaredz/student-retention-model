@@ -44,6 +44,7 @@ due AS (
     SELECT code_module, code_presentation, id_assessment, due_day
     FROM staging.assessments
     WHERE assessment_type <> 'Exam' AND due_day < $cutoff
+      AND (NOT $weighted_only OR weight > 0)
 ),
 n_due AS (
     SELECT code_module, code_presentation, count(*) AS n_due_to_date
@@ -96,10 +97,18 @@ ORDER BY p.code_module, p.code_presentation, p.id_student
 """
 
 
-def build_features(con: duckdb.DuckDBPyConnection, cutoff: int) -> pd.DataFrame:
-    """Return one row per enrolled student, with features known at day `cutoff`."""
+def build_features(
+    con: duckdb.DuckDBPyConnection, cutoff: int, weighted_only: bool = False
+) -> pd.DataFrame:
+    """Return one row per enrolled student, with features known at day `cutoff`.
+
+    With `weighted_only`, coursework features use only assessments that count
+    towards the grade (weight above zero). This is used in a sensitivity
+    analysis: practice (formative) assignments can be marked on a different
+    scale, which changes what a low score means.
+    """
     if not isinstance(cutoff, int) or cutoff < 1:
         raise ValueError("cutoff must be a positive whole number of days")
-    df = con.execute(FEATURES_SQL, {"cutoff": cutoff}).df()
+    df = con.execute(FEATURES_SQL, {"cutoff": cutoff, "weighted_only": weighted_only}).df()
     df["at_risk"] = df["at_risk"].astype(int)
     return df

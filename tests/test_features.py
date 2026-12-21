@@ -70,3 +70,12 @@ def test_unknown_deprivation_band_is_labelled(warehouse):
 def test_bad_cutoff_is_rejected(warehouse, bad):
     with pytest.raises(ValueError):
         build_features(warehouse, bad)
+
+
+def test_graded_only_ignores_practice_assignments(warehouse):
+    warehouse.execute("UPDATE staging.assessments SET weight = 0 WHERE id_assessment = 101")
+    df = build_features(warehouse, CUTOFF, weighted_only=True).set_index("id_student")
+    assert (df["n_due_to_date"] == 0).all()
+    assert df["mean_score_to_date"].isna().all()
+    # The default still counts it.
+    assert (build_features(warehouse, CUTOFF)["n_due_to_date"] == 1).all()

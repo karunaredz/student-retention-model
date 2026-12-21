@@ -9,6 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from retention import api
+from retention.calibration import Calibrator
 from retention.config import MODEL_FEATURES, TARGET
 from retention.model import candidate_models, group_thresholds, threshold_for_capacity
 
@@ -21,8 +22,11 @@ def client(tmp_path, monkeypatch, features):
     model.fit(features[MODEL_FEATURES], features[TARGET])
     scores = model.predict_proba(features[MODEL_FEATURES])[:, 1]
     joblib.dump(model, tmp_path / "model.joblib")
+    joblib.dump(Calibrator("platt").fit(scores, features[TARGET]), tmp_path / "calibrator.joblib")
     meta = {
         "model_name": "logistic_regression",
+        "hyperparameters": {},
+        "calibration_method": "platt",
         "cutoff_day": 28,
         "capacity": 0.2,
         "flag_policy": "top share within each module",
@@ -62,7 +66,7 @@ def test_predict_uses_the_module_threshold(client):
     out = c.post("/predict", json={**EXAMPLE, "code_module": "BBB"}).json()
     assert 0 <= out["risk"] <= 1
     assert out["threshold"] == pytest.approx(meta["module_thresholds"]["BBB"])
-    assert out["flagged"] == (out["risk"] >= out["threshold"])
+    assert out["flagged"] == (out["score"] >= out["threshold"])
 
 
 def test_unknown_module_falls_back_to_the_overall_threshold(client):

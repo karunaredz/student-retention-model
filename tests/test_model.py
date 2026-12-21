@@ -5,15 +5,18 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from retention.config import MODEL_FEATURES, TARGET
+from retention import model as model_module
+from retention.config import FEATURE_GROUPS, MODEL_FEATURES, TARGET
 from retention.model import (
-    calibration_table,
     candidate_models,
-    cross_validate,
     evaluate,
     flag_students,
     group_thresholds,
+    make_model,
+    nested_cross_validation,
+    summarise_nested,
     time_split,
+    tune,
 )
 
 
@@ -78,17 +81,30 @@ def test_model_handles_an_unseen_module(features):
     assert model.predict_proba(new[MODEL_FEATURES]).shape == (3, 2)
 
 
-def test_cross_validation_reports_each_model(features):
+def test_feature_groups_cover_every_feature_once():
+    grouped = [f for group in FEATURE_GROUPS.values() for f in group]
+    assert sorted(grouped) == sorted(MODEL_FEATURES)
+
+
+def test_model_can_use_a_subset_of_features(features):
+    subset = FEATURE_GROUPS["online_activity"]
+    model = make_model("gradient_boosting", subset).fit(features[subset], features[TARGET])
+    assert model.predict_proba(features[subset]).shape == (len(features), 2)
+
+
+def test_tuning_groups_by_presentation(features):
     train, _ = time_split(features, "2014J")
-    cv = cross_validate(candidate_models(), train)
-    assert list(cv["model"]) == ["baseline", "logistic_regression", "gradient_boosting"]
-    assert cv["cv_auc_mean"].between(0, 1).all()
+    search = tune("logistic_regression", train, folds=3)
+    assert "model__alpha" in search.best_params_
+    assert 0 <= search.best_score_ <= 1
 
 
-def test_calibration_table_covers_every_student():
-    rng = np.random.default_rng(1)
-    scores = rng.random(500)
-    y = (rng.random(500) < scores).astype(int)
-    table = calibration_table(y, scores)
-    assert table["n"].sum() == 500
-    assert (table["mean_predicted"] - table["observed"]).abs().max() < 0.15
+def test_nested_cross_validation_reports_every_outer_fold(features, monkeypatch):
+    small = {"baseline": {}, "logistic_regression": {"model__alpha": [1.0, 10.0]}}
+    monkeypatch.setattr(model_module, "PARAM_GRIDS", small)
+    train, _ = time_split(features, "2014J")
+    nested = nested_cross_validation(train)
+    assert set(nested["model"]) == set(small)
+    assert nested.groupby("model")["fold"].nunique().eq(model_module.OUTER_FOLDS).all()
+    summary = summarise_nested(nested).set_index("model")
+    assert summary.loc["baseline", "outer_auc_mean"] == pytest.approx(0.5)

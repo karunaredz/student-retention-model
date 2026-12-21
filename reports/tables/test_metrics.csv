@@ -1,0 +1,6 @@
+statistic,estimate,se,ci_low,ci_high
+auc,0.7252,,0.7145,0.7356
+pr_auc,0.6225,0.0085,0.6062,0.639
+brier,0.2154,0.0025,0.2104,0.2204
+precision_at_capacity,0.7367,0.0102,0.7149,0.756
+recall_at_capacity,0.3619,0.005,0.3524,0.3722

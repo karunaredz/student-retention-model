@@ -58,6 +58,46 @@ TARGET = "at_risk"
 # CAPACITY share of students with the highest risk.
 CAPACITY = 0.20
 
+# Capacities shown in the capacity curve (share of students contacted).
+CAPACITY_GRID = (0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.40, 0.50)
+
+# ---------------------------------------------------------------------
+# Feature groups, for the ablation study
+# ---------------------------------------------------------------------
+FEATURE_GROUPS = {
+    "background": [
+        "num_of_prev_attempts",
+        "studied_credits",
+        "registration_day",
+        "highest_education",
+        "code_module",
+    ],
+    "online_activity": [
+        "clicks_before_start",
+        "clicks_to_date",
+        "active_days_to_date",
+        "resources_to_date",
+        "days_since_last_active",
+        "clicks_last_2_weeks",
+    ],
+    "coursework": [
+        "n_due_to_date",
+        "n_submitted_to_date",
+        "n_missing_to_date",
+        "mean_score_to_date",
+        "n_late_to_date",
+    ],
+}
+
+# ---------------------------------------------------------------------
+# Statistical settings
+# ---------------------------------------------------------------------
+SEED = 20141001  # fixed for reproducibility
+N_BOOTSTRAP = 1000  # bootstrap replicates for confidence intervals
+CI_LEVEL = 0.95
+OUTER_FOLDS = 5  # nested cross-validation: outer folds (model assessment)
+INNER_FOLDS = 3  # nested cross-validation: inner folds (tuning)
+
 
 @dataclass(frozen=True)
 class Paths:
@@ -74,6 +114,10 @@ class Paths:
     @property
     def model_file(self) -> Path:
         return self.models / "model.joblib"
+
+    @property
+    def calibrator_file(self) -> Path:
+        return self.models / "calibrator.joblib"
 
     @property
     def metadata_file(self) -> Path:

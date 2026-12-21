@@ -1,0 +1,6 @@
+features,n_features,auc,vs_all_p,auc_ci_low,auc_ci_high
+background only,5,0.6285,0.0,0.6169,0.64
+online activity only,6,0.6736,0.0,0.6625,0.6846
+coursework only,5,0.6598,0.0,0.6484,0.6711
+activity + coursework,11,0.7099,0.0,0.6991,0.7205
+all features,16,0.7252,,0.7145,0.7356

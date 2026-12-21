@@ -1,18 +1,21 @@
 [project]
 name = "student-retention-model"
-version = "0.1.0"
+version = "0.2.0"
 description = "An early-warning model for student success on real university data, with leakage-safe features, calibration, a fairness audit, a model card and a FastAPI service."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Karuna Reddy" }]
-requires-python = ">=3.11,<3.14"
+requires-python = ">=3.12,<3.14"
 dependencies = [
     # The data pipeline from the companion repository.
     "learning-analytics-pipeline @ git+https://github.com/karunaredz/learning-analytics-pipeline.git@main",
     "duckdb>=1.1",
     "pandas>=2.2",
-    "scikit-learn>=1.5",
+    "scikit-learn>=1.10",
+    "scipy>=1.11",
+    "statsmodels>=0.14",
+    "shap>=0.46",
     "joblib>=1.4",
     "matplotlib>=3.8",
     "fastapi>=0.115",
@@ -42,7 +45,7 @@ packages = ["src/retention"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py311"
+target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]

@@ -1,0 +1,5 @@
+attribute,recall_range,false_pos_rate_range,calibration_gap_max
+age_band,0.054,0.038,0.056
+gender,0.06,0.037,0.061
+has_disability,0.048,0.024,0.047
+imd_band,0.097,0.038,0.089
